@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { Geist } from "next/font/google";
+import { AuthProvider } from "@/components/AuthProvider";
+import { createClient } from "@/lib/supabase/server";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -12,15 +14,20 @@ export const metadata: Metadata = {
   description: "Project management kanban board",
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+
   return (
     <html lang="ru">
       <body className={`${geistSans.variable} antialiased`}>
-        {children}
+        <AuthProvider initialUser={user}>
+          {children}
+        </AuthProvider>
       </body>
     </html>
   );
